@@ -1,42 +1,21 @@
 # Two Near-Linear DAGs Preserve Directed Planar Distances Exactly
 
-Every positively weighted directed planar graph on `n` vertices admits
-two Steiner DAGs with `O(n log^3(2+n))` total vertices and edges. For
-every ordered pair of original vertices, the smaller of the two DAG
-distances is exactly its original distance, including infinity for
-unreachable pairs. Neither DAG contracts a distance.
+Every positively weighted directed planar graph on n vertices has a pair of Steiner DAGs with O(n log(2+n)) total edges and O(n) total vertices. Both dominate the original distances, and the smaller distance is exact for every ordered terminal pair, including unreachable pairs.
 
-This answers the `n^(1+o(1))` existence question in §7, item 4 of
-Bhore et al., [*DAG Covers for Structured Graphs: The Steiner Point
-Effect*](https://doi.org/10.4230/LIPIcs.ESA.2026.94), ESA 2026
-([arXiv v2](https://arxiv.org/html/2604.04186v2), §6, item 4).
-It does not determine the optimal universal extra-edge bound.
+**Problem Source:** Bhore, Chang, Conroy, Filtser, Oh, Wein and Zheng, [ESA 2026 §7, item 4](https://drops.dagstuhl.de/storage/00lipics/lipics-vol388-esa2026/html/LIPIcs.ESA.2026.94/LIPIcs.ESA.2026.94.html#S7). This answers the near-linear existence subquestion. The optimal universal planar edge bound is not determined, and the constructed DAGs are not claimed planar.
 
-The construction compresses exact cofacial distances into a DAG by
-sharing the immutable nodes of a persistent Euler-tour sequence.
-Sibling regions connect these access networks using exact global
-boundary distances. Opposite terminal orders give two acyclic covers.
+[Preprint (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Exact verifier](verification/verify.py) · [Lean axioms](lean/axioms.log)
 
-- [Preprint (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex)
-- [Source and deduplication notes](NOTES.md) · [Referee audit](REVIEW.md)
-- [Exact verification log](verification/verify.log) · [Lean build and axiom audit](lean/build.log)
+The construction uses two weighted separators per region. Boundary vertices are inherited, so a shortest path that leaves an ancestor region can still be routed exactly through an ordered sibling bridge. A previous provisional draft on this repository used an O(n log³(2+n)) bound with a different construction.
 
 ## Reproduce
-
-From the repository root:
-
-```bash
-set -o pipefail
-python3 verification/verify.py | tee verification/verify.log
-bash verification/check_lean.sh --fetch 2>&1 | tee lean/build.log
-(cd paper && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
+```sh
+python3 -I -B verification/verify.py
+(cd lean && lake exe cache get)
+bash verification/check-lean.sh
+(cd paper && pdflatex -halt-on-error main.tex && pdflatex -halt-on-error main.tex)
 ```
 
-The Python checks use only the standard library and exact fractions
-and integers. The Lean project pins Lean 4.36.0 and Mathlib; omit
-`--fetch` to reuse dependencies and Mathlib build artifacts. The
-script uses the shared atomic build lock in `/tmp`. The audit covers
-the core weighted-walk and normalization lemmas, not a formalization
-of the full planar theorem. Audited lemmas use no nonstandard axioms.
+The exact checks cover 3,087,966 ordered terminal pairs in 73,896 constructed DAGs. Lean 4.33.1 checks the abstract inherited-port construction, exact route composition and finite charging inequalities. The planar separator theorem and its geometric instantiation are established or cited in the paper, not formalized here.
 
-Author: Yuanhongde Wang (`zianyan233`). License: MIT.
+Yuanhongde Wang, [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481). MIT license. AI assisted the research, writing and verification. The review was independent of the drafting work but not external peer review.

@@ -1,330 +1,660 @@
 \documentclass[11pt]{article}
-\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\DeclareMathOperator{\dist}{dist}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\up}[2]{U_{#1}(#2)}
+\newcommand{\dn}[2]{D_{#1}(#2)}
+\newcommand{\children}{\operatorname{ch}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+
 \title{Two Near-Linear DAGs Preserve Directed Planar Distances Exactly}
-\author{Yuanhongde Wang}
-\date{December 2026}
+\author{Yuanhongde Wang\\{\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID: 0009-0002-0915-1481}}}
+\date{}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Every positively weighted planar digraph on $n$ vertices admits a
-Steiner $(1,2,O(n\log^3(2+n)))$-DAG cover. This gives an affirmative answer
-to the $n^{1+o(1)}$ existence question in Section~7, item~4 of Bhore et
-al.~\cite{bhore}. The two DAGs have opposite terminal orders. The main
-ingredient is a sparse weighted DAG for distances from one face, obtained
-by keeping a persistent representation of the changing shortest-path
-trees. A recursive separator decomposition uses these DAGs as access
-networks, with exact global distances between boundary ports.
+Every positively weighted planar digraph on $n$ vertices admits two
+positively weighted directed acyclic graphs with $O(n)$ vertices and
+$O(n\log(2+n))$ arcs in total that preserve all directed distances
+exactly by taking the minimum of the two distances. Each original vertex
+occurs once in each graph. Neither graph creates reachability.
+Each has pathwidth $O(\sqrt n)$, and every finite distance has a witness
+with $O(\log(2+n))$ arcs in one of them. This answers the near-linear
+existence question in Section~7, item~4 of Bhore et al.\ (ESA 2026);
+the optimal number of extra arcs remains open. The construction assigns
+each terminal to one leaf of a separator hierarchy. A path changes from
+ascending to descending only between ordered siblings. Inherited boundary
+vertices allow this change even when a shortest path leaves the siblings'
+parent. Separately, for inputs of treewidth $t$, the construction gives
+$O(n(t+1))$ arcs and output treewidth $O(t+1)$.
 \end{abstract}
 
-Distances in this paper are directed and take value $+\infty$ for an
-unreachable ordered pair. The empty path has weight zero. Only the input
-graph is required to be planar. A Steiner cover may add vertices, and
-both DAGs contain the original vertices as distinct terminals. We count
-all edges in the two DAGs, with multiplicity across the two DAGs, so the
-bound also applies to the number of additional edges in Definition~1 of
-\cite{bhore}. All cover edge weights are nonnegative (in particular,
-zero weights are used in the published paper's own cover gadgets).
+\section{The question and the result}
 
-\begin{theorem}\label{thm:main}
-Let $G$ be an $n$-vertex planar digraph with positive real edge weights.
-There exist two weighted DAGs $D_+,D_-$, each containing $V(G)$, with
-$O(n\log^3(2+n))$ edges and vertices in total, such that for all $u,v\in V(G)$
+Let $G=(V,E,w)$ be a finite directed graph, $|V|=n\ge 1$, with positive
+real arc weights. Write $H$ for its simple undirected support. Parallel
+arcs may be reduced to their minimum weight and loops discarded. Write
+$d(x,y)=\dist_G(x,y)$, allowing $+\infty$ for an unreachable ordered
+pair and using the empty path when $x=y$. Planarity and width parameters
+always refer to undirected supports.
+
+In a Steiner DAG cover the original vertices are \emph{terminals};
+auxiliary vertices are allowed. For stretch one and two DAGs $F_+,F_-$,
+the distance requirements of Bhore et al.~\cite[Definition~1]{BCC}
+are equivalent to
+\begin{equation}\label{eq:cover}
+ d(x,y)=\min\{\dist_{F_+}(x,y),\dist_{F_-}(x,y)\}
+ \qquad (x,y\in V)
+\end{equation}
+in the extended nonnegative reals. In particular each DAG dominates
+every terminal distance. A path must stay in a single DAG. Sparsity in
+that definition counts the extra arcs
+$\bigl|(E(F_+)\cup E(F_-))\setminus E\bigr|$.
+We bound even the sum of the two arc counts.
+
+\begin{theorem}[Planar inputs]\label{thm:planar}
+If $H$ is planar, there is a strict total order $\prec$ of $V$ and
+there are two positively weighted DAGs $F_+,F_-$ satisfying
+\eqref{eq:cover}. Together they use $O(n)$ vertices and
+$O(n\log(2+n))$ arcs. For every $x\prec y$,
 \[
-\dist_G(u,v)=\min\{\dist_{D_+}(u,v),\dist_{D_-}(u,v)\}.
+ \dist_{F_+}(x,y)=d(x,y),\qquad
+ \dist_{F_-}(y,x)=d(y,x).
 \]
-In particular, neither DAG makes an unreachable pair reachable, and
-neither contracts a finite distance.
+Both equalities include infinite distances. Between distinct terminals,
+each DAG allows paths only in its specified order. Each has pathwidth
+$O(\sqrt n)$. Every finite distance has an exact witness using
+$O(\log(2+n))$ arcs in the indicated DAG.
 \end{theorem}
 
-\section{One-face access networks}
+The planar construction of Bhore et al.~\cite[Theorem~7]{BCC} gives
+stretch $1+\varepsilon$ with an arc bound depending on the aspect
+ratio. Their Section~7, item~4 (p.~94:13), asks for the optimal
+extra-arc bound and, more specifically, whether $n^{1+o(1)}$ extra arcs
+suffice for exact preservation. Theorem~\ref{thm:planar} answers the
+latter question affirmatively, without any restriction on the aspect
+ratio. We do not determine the optimum, require planar output, or claim
+a preprocessing or query-time bound. The arc weights can be supplied
+from all-pairs distances in $G$.
 
-\begin{lemma}\label{lem:face}
-Let $H$ be a connected, simple, undirected plane graph with $N$ vertices,
-and let $J$ be a weighted digraph that uses a subset of the two possible
-orientations of each edge of $H$, with positive weights on the arcs it
-uses. Let $S$ be a subset of the vertices incident to a face of $H$.
-There is a nonnegatively weighted DAG with separate source ports
-$s^{\rm in}$ for $s\in S$ and sink ports $v^{\rm out}$ for $v\in V(H)$,
-of size $O(N\log^2(2+N))$, such that its port-to-port distance from
-$s^{\rm in}$ to $v^{\rm out}$ is precisely $\dist_J(s,v)$.
-The same size suffices for the transposed interface from all vertices
-to $S$.
-\end{lemma}
+An earlier version of this paper \cite{earlier} answered the same
+existence question using $O(n\log^3(2+n))$ vertices and arcs, via
+persistent representations of shortest-path trees. The present proof
+replaces that construction and improves both size bounds.
 
-\paragraph{Canonical trees and their changes.}
-Temporarily complete the digraph by adding a missing arc in each
-orientation of every support edge of $H$. Fix an enumeration of the
-resulting arcs. Give arc $e_i$ the lexicographic cost
-$(f_i,w_i,2^i)$, where $f_i=1$ and $w_i=0$ for a temporary arc, while
-$f_i=0$ and $w_i$ is the given weight for an original arc. Every arc has
-strictly positive lexicographic cost. All pairs in the completed graph
-are mutually reachable. A minimizing walk is simple; distinct simple
-paths for a fixed ordered pair have different arc sets and hence
-different third-coordinate sums. Thus the lexicographically shortest
-paths are unique and have consistent subpaths. In particular, for every
-root $s$ they give an out-tree $T_s$, and for any fixed destination $v$
-they give an in-tree directed toward $v$.
+\paragraph{What changes in the construction.}
+Bhore et al.~\cite[Section~5]{BCC} use opposite terminal orders and
+a separate ordered gadget for each separator vertex. In a planar
+$r$-vertex piece, connecting all terminals to all $O(\sqrt r)$
+separator vertices this way could already cost $O(r^{3/2})$ arcs at a
+single split. We choose the order together with the hierarchy rather
+than prescribing it in advance. Terminals connect only to their leaf
+interfaces. Between levels we connect interfaces to interfaces.
+A path may switch from an upward copy to a downward copy only at a
+bridge from an earlier child to a later child of the same parent.
 
-Choose one occurrence of each $s\in S$ on the face walk, in cyclic order.
-Equivalently, attach one topological leaf at each chosen corner, in the
-face. A simple closed curve through the new leaf positions, within the
-face apart from those positions, puts the graph and the leaf arcs on
-one side; it can be made by following the face walk slightly inside
-the face in a regular neighborhood of the embedding. This works at
-bridges and repeated face-walk vertices, as the walk's distinct corners
-give distinct slots. Disjoint connected subgraphs attaching to
-alternating leaf positions are impossible, by the Jordan curve theorem.
+A global shortest path need not stay in that parent. The bridge must
+therefore handle two possibly different boundary vertices, not just
+one vertex of the current separator. To afford all these bridges, we
+cut twice in each region: once to balance vertices and once to balance
+the inherited interface. Intersecting the two partitions gives at most
+four children. The sum of squared interface sizes controls the arc
+count; a separate linear estimate controls the vertex count.
 
-For a fixed oriented arc $e=(u,v)$, it belongs to $T_s$ exactly when the
-path from $s$ to $v$ ends with $e$. In the in-tree to $v$, the sources
-with this property lie in the component containing $u$ after removing
-$e$ (if $e$ is absent, the set is empty). The other sources lie in the
-other component. The separated components, together with their
-attached leaves, cannot alternate, so the first component's source
-indices form one circular interval, possibly empty or full. This is
-the usual multiple-source shortest-path interval argument
-(see~\cite{klein,simplemssp}). In traversing the source order once,
-membership changes at most twice per oriented arc. There are $O(N)$
-arcs. Therefore the total number of parent assignments that change
-across successive trees is $O(N)$: count the insertions of arcs, and
-also allow $O(|S|)$ changes due to the root moving.
+\paragraph{Related constructions.}
+The scale of the arc estimate is familiar from nested dissection
+\cite{LRT}. Recursive planar divisions \cite{KMS} and dense distance
+graphs \cite{MNW} also exploit small boundaries. Our weights use
+global directed distances, and our proof needs no invariant concerning
+faces or holes. Shortest paths ascending and then descending a hierarchy
+occur in contraction hierarchies \cite[Theorem~2]{DSW}. Such a path
+description alone does not prevent cycles after the source and target
+copies of each terminal are identified. The ordered sibling rule below
+ensures that every segment between consecutive actual terminals
+advances in the same order.
 
-\paragraph{Editing a weighted tree.}
-Add a sentinel parent, with a zero cost arc to the current tree root.
-To change one tree into the next, visit vertices in parent-before-child
-order in the target tree and replace the incoming arc of each vertex
-whose parent differs (including a change of sentinel arc). When the
-parent of $x$ changes, the new parent's ancestor chain already matches
-the target and cannot contain $x$. Thus this is a valid cut and link,
-also when the root changes. The vertices of the moved subtree all
-have their sentinel-to-vertex cost translated by
+Other distance representations have different requirements. DAG
+projections \cite{HJS} permit decoding approximate distances between
+sets of copies. Exact planar distance oracles \cite{MP} allow a query
+algorithm. Planar emulators for terminals on designated faces \cite{LTZ}
+and two-hop distance labeling with Steiner hubs \cite{Wang} impose
+other output constraints. Here the only decoding operation is the
+minimum in \eqref{eq:cover}, with every input vertex a terminal.
+
+\section{Turning a hierarchy into two DAGs}\label{sec:network}
+
+A \emph{region} is a node $R$ of a finite rooted tree $\mathcal T$,
+equipped with a nonempty subset of $V$ also denoted by $R$ and an
+interface $B_R\subseteq R$. Equal labels in different regions remain
+distinct occurrences. Write $b_R=|B_R|$. The root is $V$ with empty
+interface. Assume that:
+\begin{enumerate}
+\item Each internal region is the union of at most four children.
+For each child $C$ of $R$, $B_R\cap C\subseteq B_C$. For distinct
+children $C,E$ of $R$, $C\cap E\subseteq B_C\cap B_E$.
+\item Every vertex of $R$ with a neighbor outside $R$ in $H$ belongs
+to $B_R$. This condition refers to the whole input.
+\item The leaves have size at most $T$, for an integer $T\ge 1$.
+\end{enumerate}
+Let $h$ be the height in edges. We first work with any such hierarchy.
+
+\subsection{Owners, ports, and arcs}
+
+Choose for each terminal $v$ one \emph{owner} leaf containing it. This
+is possible by the covering property. Let $V_R$ be the set of terminals
+whose owners lie in the subtree rooted at $R$, including $R$ itself.
+Then $V_R\subseteq R$, and the sets $V_C$ for children of $R$ are
+disjoint, even where the regions overlap. Some may be empty.
+Choose a linear order on the children at each node and on the owned
+terminals within each leaf. Reading the ordered leaves from left to
+right, listing only their owned terminals, gives a strict total order
+$\prec$ on $V$.
+
+Construct one network in this order. For the other, reverse every
+child order and every within-leaf order; do \emph{not} reverse the
+meaning of a directed distance. Each network contains the terminals
+once each and has the following additional vertices:
+\begin{itemize}
+\item For each $p\in B_R$ there are two distinct ports $\up{R}{p}$ and
+$\dn{R}{p}$, both labeled $p$. They are specific to the region and the
+direction.
+\item For each terminal $v$ there is one private receiver $L(v)$,
+labeled $v$. Terminal $v$ is also labeled $v$.
+\end{itemize}
+Auxiliary vertices are fresh, including between networks. If a common
+ambient vertex set is desired, add the auxiliary vertices used by the
+other network as isolates.
+
+For any proposed arc from a vertex labeled $x$ to one labeled $y$,
+include the arc exactly when $d(x,y)$ is finite, with preliminary
+weight $d(x,y)$. The following list is exhaustive.
+\begin{enumerate}
+\item \textbf{Leaf arcs.} For a leaf $R$, $u\in V_R$ and $p\in B_R$,
+propose $u\to\up{R}{p}$ and $\dn{R}{p}\to u$. For $u,v\in V_R$ with $u$
+earlier than $v$, propose $u\to L(v)$. Propose $L(v)\to v$ for each
+terminal $v$.
+\item \textbf{Transfers.} For a child $C$ of $R$, $p\in B_C$ and
+$q\in B_R$, propose
 \[
-\Delta= L(\text{new parent of }x)+c(\text{new incoming arc})-L(x),
+  \up{C}{p}\to\up{R}{q},\qquad \dn{R}{q}\to\dn{C}{p}.
 \]
-where $L$ denotes the current cost. No other cost changes. Intermediate
-trees need not be shortest-path trees; only the initial and completed
-versions for the listed roots will supply source ports.
+\item \textbf{Bridges.} For children $C,E$ of the same parent with $C$
+earlier than $E$, and $p\in B_C$, $q\in B_E$, propose
+\[
+  \up{C}{p}\to\dn{E}{q}.
+\]
+\end{enumerate}
+In particular there is no switch between the two roles of a port
+within a region. Receivers ensure that no arc between two terminals
+needs to be identified with, or reweighted in place of, an input arc.
 
-\paragraph{Persistent representation.}
-Encode a rooted, ordered tree by its entry and exit token for every
-vertex, including the sentinel, in depth-first order. Label both
-tokens of $x$ by $L(x)$. A reparenting cuts one contiguous interval,
-translates all its labels by $\Delta$, and inserts it immediately before
-the exit token of the new parent (making $x$ its last child). There is
-no need for any particular order of siblings. The token locations and
-the reparenting schedule may be computed naively; only the final
-network size is at issue.
+\subsection{Direction and exactness}
 
-Store the sequence in a persistent, leaf-oriented AVL rope. More
-explicitly a nonempty sequence is a pair $(m,B)$, where $m$ is the
-lexicographic minimum of its labels and the immutable binary node $B$
-stores the sequence with $m$ subtracted. A singleton needs just a token
-node. If $(m_1,B_1),(m_2,B_2)$ are combined at a binary node, store the
-child links with costs $m_1-m$ and $m_2-m$ for $m=\min(m_1,m_2)$.
-A translation changes only the external minimum, not any node.
-Reading an absolute child pair adds the stored link cost to the
-parent minimum. Split descends a root-to-leaf path and rejoins the
-fragments; concatenation descends the taller rope's spine until the
-heights differ by at most one and rebalances back up by AVL rotations.
-Each local recombination recalculates the two link costs from the
-absolute minima. Thus a join creates $O(\log(2+N))$ nodes and a split
-creates at most $O(\log^2(2+N))$ nodes. One interval move uses a
-constant number of splits and joins. Old nodes are never changed.
-The initial balanced rope takes $O(N)$ nodes, and all edits together
-create $O(N\log^2(2+N))$ nodes. These bounds also hold if unused
-versions are retained.
-
-Orient the node links from parents to children. Each new immutable
-node has links only to previously created nodes. Each source port
-attaches to its completed-version root with the cost $m$ of that
-version; each entry token for $v$ attaches to $v^{\rm out}$ with
-cost zero (exit tokens and sentinel tokens do not attach to sinks).
-Starting at a version root and following immutable links visits
-only its tree, and its token labels are recovered by telescoping.
-Hence a source-to-sink route exists in the completed representation
-with the unique value of the corresponding lexicographic distance,
-and no route for that pair can have a different value. Source ports
-have no incoming links, and sink ports no outgoing links.
-
-Every link has nonnegative lexicographic cost: this holds by
-minimum normalization for child links, by original nonnegativity
-for completed-version minima, and trivially for the sink links.
-In particular its first coordinate is nonnegative. Delete every link
-with positive first coordinate, then retain only the second coordinate
-as its weight. For retained links this weight is nonnegative. A route
-survives exactly when its complete cost used no temporary arc, since
-nonnegative first coordinates sum to zero exactly when they are all
-zero. On surviving routes the second coordinate is the distance in
-$J$, not a perturbed distance. This proves the lemma, including
-unreachable pairs. Applying the construction with arc directions
-reversed, then reversing the resulting DAG, gives the transposed
-interface. Multiple faces can be handled by disjoint copies of the
-construction, merging only identically labeled source ports or sink
-ports; the cost multiplies by the number of faces.
-
-\section{A binary hierarchy and its cost}
-
-For $n\ge4$, extend the underlying graph of $G$ to a simple planar
-triangulation $H$ on the same vertices, then fix an embedding of $H$. Added support
-edges are not added to $G$. Such an extension is obtained by taking a
-maximal planar supergraph on that vertex set. We use the binary
-\textsc{RecursiveDivide} decomposition of Klein, Mozes and
-Sommer~\cite[Section~3, Algorithm~1, Lemmas~4--6 and
-equations~(1)--(4)]{kms}, stopped at a sufficiently large constant
-region size $s_0$. Write $R$ for a region of the undirected support
-and $r_R=|V(R)|$. Its children cover $R$, are connected, and lie on
-opposite closed sides of a simple separator cycle in the temporary
-hole triangulation of $R$. Region subgraphs do not retain those
-temporary hole triangulation vertices or edges. Put $b_R$ equal to
-the number of vertices on its holes. There are only constantly many
-holes. In the boundary-balancing step, one assigns unit weight to
-each such vertex. Off the separator, a vertex present in a child has
-its local embedding unchanged from the parent, so the only new
-hole-boundary vertices lie on the separator. A bounded total boundary
-weight, if too small for the face-weight balance condition, is absorbed
-into the additive term. With an absolute $c$ and indices $i\in\{0,1\}$ for the children:
-\begin{align*}
-r_0+r_1&\le r_R+c\sqrt{r_R}, &
-b_0+b_1&\le b_R+c\sqrt{r_R}.
-\end{align*}
-At depths $0$ modulo $3$, each $r_i\le 3r_R/4+c\sqrt{r_R}$.
-At depths $1$ modulo $3$, each $b_i\le 3b_R/4+c\sqrt{r_R}$.
-Always $r_i\le r_R$. Choose $s_0$ such that $r_i\le 7r_R/8$ at
-every size-balancing cut. For $n<4$, the two ordered distance
-closures suffice directly.
-
-For a nonroot region $R$, its interface $B_R$ consists of its hole
-boundary vertices plus the original vertices of its parent's separator
-cycle that belong to $R$. The latter vertices are incident to one face
-of $R$: the open side of the parent's cycle opposite $R$ is disjoint
-from $R$, lies in one face of $R$, and has these vertices in its closure.
-This extra face can be included even if it happens to be a face of
-$H$. Thus $B_R$ is covered by constantly many faces and has size
-at most $b_R+O(\sqrt{r_{\operatorname{par}(R)}})$. It contains all
-shared vertices of sibling regions. It also contains any vertex of
-$R$ incident to a support edge of $H$ missing from $R$: the interior of
-the missing edge lies in a face of $R$ which cannot be a face of $H$.
-
-\begin{lemma}\label{lem:cost}
-The hierarchy has depth $O(\log(2+n))$, and at any fixed depth
-$\sum_R r_R=O(n)$ and $\sum_{R\ne H}|B_R|^2=O(n)$.
+\begin{lemma}\label{lem:order}
+Each preliminary network is acyclic and dominates $d$. Every nonempty
+path between terminals advances strictly in the chosen order.
 \end{lemma}
 \begin{proof}
-Size drops by $7/8$ at least once every three levels of a continuing
-branch. For the first sum, propagate mass $n$ at the root, sending
-fraction $r_i/(r_R+c\sqrt{r_R})$ to each child. The sum of fractions is
-at most one, so the mass per level is at most $n$. The mass at $R$ is
-$r_R$ divided by the product of $1+c/\sqrt{r_Q}$ over its strict
-ancestors $Q$. That product is uniformly bounded: from the last
-internal ancestor upward, sizes grow by at least $8/7$ once every
-three steps, and the last internal ancestor has size $>s_0$.
-The logarithm of the product is therefore bounded by a geometric sum.
+Expand each arc into a shortest walk between its labels in $G$, using
+the empty walk for equal labels. Concatenation proves domination,
+including the absence of false reachability.
 
-For the second sum first bound $b_R$. At one level, view the vector of
-child boundaries as the sum of an inherited vector and an error
-vector, defining $a_i=(b_i-c\sqrt{r_R})_+$ on each sibling pair.
-Then $a_0+a_1\le b_R$, and the error on each child is at most
-$c\sqrt{r_R}$. On a boundary-balancing level
-$\max(a_0,a_1)\le 3b_R/4$, so $a_0^2+a_1^2\le 3b_R^2/4$;
-on other levels it is at most $b_R^2$. Stopped branches contribute
-no children. At each level the error vector has Euclidean norm
-$O(\sqrt n)$ by the first sum. The triangle inequality, with
-contraction by $\sqrt{3/4}$ every three steps and boundary count zero
-at the root, gives $\sum_R b_R^2=O(n)$ at every depth.
-The additional interface vertices contribute $O(n)$ to the sum of
-squares by the first sum at the previous depth and at most two
-children per parent.
+After removing the terminals, receivers have no outgoing arcs. On the
+ports a walk goes strictly up the tree, switches at most once from up to
+down, and then goes strictly down. Thus there is no cycle avoiding
+terminals. A nonempty walk between consecutive terminal occurrences
+either uses a receiver, advancing within a leaf, or starts at the first
+terminal's owner leaf, ascends, crosses a bridge and descends to the
+second terminal's owner leaf. The bridge is forced because upward ports
+have no arcs to terminals and downward ports have no arcs from
+terminals. Its two subtrees occur in strict order. Thus every terminal
+segment advances, which also excludes cycles through terminals. A port
+whose label is a terminal is not itself that terminal.
 \end{proof}
 
-\section{Putting the two covers together}
+\begin{lemma}[Access]\label{lem:access}
+For $u\in V_R$ and $p\in B_R$, if $d(u,p)<\infty$ there is a route
+from $u$ to $\up{R}{p}$ of preliminary weight $d(u,p)$ using only upward
+ports after $u$. If $d(p,u)<\infty$ there is a route of weight $d(p,u)$
+from $\dn{R}{p}$ to $u$ using only downward ports before $u$.
+\end{lemma}
+\begin{proof}
+Induct from the leaves, where the required arcs are present. Otherwise
+let $C$ be the child with $u\in V_C$. For the first direction
+fix a globally shortest $u$-to-$p$ path. If it stays in $C$, take
+$x=p$, which belongs to $B_R\cap C\subseteq B_C$. Otherwise take the
+tail $x$ of its first edge leaving $C$. The global neighbor condition
+places $x$ in $B_C$, even if the path leaves $R$ as well. Every subpath
+of a shortest path is shortest, by substitution, so
+$d(u,x)+d(x,p)=d(u,p)$. Use the inductive route to $\up{C}{x}$ followed
+by the transfer to $\up{R}{p}$.
 
-For any region $R$ let $G_R$ retain exactly the original arcs supported
-by edges of $R$. Fix a unique owner leaf containing each original
-vertex, and order the terminals by left-to-right leaf order and
-arbitrarily within each leaf. For a sibling pair $R,S$, write $U$ for
-the terminals with owners in $R$'s subtree and $W$ for those with
-owners in $S$'s. We use $R$ as the left sibling for $D_+$ and the
-right sibling for $D_-$.
+For the other direction use a globally shortest $p$-to-$u$ path.
+Take $x=p$ if it stays in $C$ and otherwise the head of its last edge
+entering $C$. Again $x\in B_C$. The transfer from $\dn{R}{p}$ to $\dn{C}{x}$
+followed by the inductive route to $u$ has the required weight.
+\end{proof}
 
-On fresh internal vertices construct the following network from $U$
-to $W$:
-\begin{enumerate}
-\item a transposed face-access DAG from $U$ to copies $p^-$ of
-$p\in B_R$, representing $\dist_{G_R}(u,p)$;
-\item an arc $p^-\to q^+$ of weight $\dist_G(p,q)$ for each
-$p\in B_R,q\in B_S$ for which the distance is finite;
-\item a face-access DAG from the copies $q^+$ to $W$, representing
-$\dist_{G_S}(q,v)$.
-\end{enumerate}
-Each interface is covered by constantly many faces; use
-Lemma~\ref{lem:face}, discarding unused terminal ports, and identify
-only the specified external ports. The copies in the middle are
-distinct even if $p=q$ in $G$. Every network route from one terminal
-to another therefore has the length of an actual walk in $G$, found
-by concatenating the three corresponding paths. Its directed
-terminal-to-terminal reachability goes only from $U$ to $W$.
+\begin{lemma}\label{lem:exact}
+For distinct terminals $u,v$ in the chosen order with $d(u,v)<\infty$,
+the preliminary network has a path of weight $d(u,v)$ with at most
+$\max\{2,2h+1\}$ arcs.
+\end{lemma}
+\begin{proof}
+If the owners coincide, use $u\to L(v)\to v$. Otherwise let $R$ be
+the lowest common ancestor of the two owner leaves, and $C,E$ its
+children with $u\in V_C$, $v\in V_E$, respectively. The child $C$
+precedes $E$. Fix a shortest path $P$ in $G$ from $u$ to $v$.
 
-For $u\in U$ and $v\in W$ with finite $\dist_G(u,v)$, consider a
-shortest path $x_0\cdots x_k$ in $G$. Let $x_i$ end the longest initial
-segment using only edges of $R$, and $x_j$ start the longest final
-segment using only edges of $S$. If $i\le j$, take $p=x_i,q=x_j$.
-If $i<k$ the next edge is missing from $R$; otherwise $p=v$ is shared.
-Either way $p\in B_R$. If $j>0$ the preceding edge is missing from
-$S$; otherwise $q=u$ is shared. Hence $q\in B_S$.
-If $i>j$, take $p=q=x_j$, which is shared and hence belongs to both
-interfaces. Then $p$ precedes or equals $q$ along the path, its
-initial segment to $p$ lies in $R$, and the final segment from $q$
-lies in $S$. This argument does not assume the shortest path stays
-in the parent region or crosses a separator only once. All three
-segments are shortest in their respective domains: each is globally
-shortest and the two end segments lie in the required subgraphs.
-So the network supplies a path of weight $\dist_G(u,v)$.
+We find $p\in B_C$ and $q\in B_E$ occurring in this order on $P$,
+allowing a common occurrence. If $P$ meets $C\cap E$, take $p=q$ at
+such an occurrence. Otherwise $u\notin E$ and $v\notin C$. Let $p$ be
+the last vertex of the maximal initial segment in $C$ and $q$ the
+first vertex of the maximal final segment in $E$. The two segments
+cannot overlap, since any overlap would meet $C\cap E$. The edges
+immediately after $p$ and before $q$ show that these vertices are in
+the required interfaces. This argument allows arbitrarily many
+excursions outside $R$.
 
-At each leaf, insert direct arcs weighted by finite global distances
-between its owned terminals, strictly forward in the order for $D_+$
-and strictly backward for $D_-$. Each leaf owns at most $s_0$
-terminals. Construct each entire graph by identifying original
-terminals across its networks, keeping all other vertices disjoint.
-An internal cycle is impossible within a network. Any directed cycle
-that meets a terminal breaks into nonempty terminal-to-terminal
-segments, strictly monotone in the terminal order of the relevant
-DAG, which is impossible. Likewise every route between terminals
-decomposes into segments that are realizable in $G$, so gluing
-cannot create an underestimate or false reachability. For distinct
-terminals with different owner leaves, the cut at their lowest
-common ancestor supplies an exact route in the DAG matching their
-order; a leaf arc handles equal owners. Empty paths handle $u=v$.
+By Lemma~\ref{lem:access}, the upward route, the bridge
+$\up{C}{p}\to\dn{E}{q}$, and the downward route have total weight
+\[
+ d(u,p)+d(p,q)+d(q,v)=d(u,v).
+\]
+Each access route uses one leaf arc and one transfer per intervening
+level. Since $C$ and $E$ are nonroot, each route has at most $h$ arcs.
+\end{proof}
 
-The access networks take
-$O(\sum_R r_R\log^2(2+r_R))=O(n\log^3(2+n))$ edges and vertices.
-The middle edges at one level take at most
-$\sum_{(R,S)}|B_R||B_S|\le \tfrac12\sum_R |B_R|^2$,
-where the sum on the left uses each sibling pair once. Thus middle
-edges cost $O(n\log(2+n))$ across all levels, and leaf edges cost
-$O(n)$. There are precisely two DAGs. This proves
-Theorem~\ref{thm:main}. The proof gives an upper bound; it does not
-determine the optimal extremal value of $\mu$.
+\subsection{Strictly positive weights}
 
-\begin{thebibliography}{9}
-\bibitem{bhore} S. Bhore, H.-C. Chang, J. Conroy, A. Filtser, E. Oh,
-N. Wein, and D. W. Zheng.
-DAG Covers for Structured Graphs: The Steiner Point Effect.
-ESA 2026, LIPIcs 388, 94:1--94:18.
-\href{https://doi.org/10.4230/LIPIcs.ESA.2026.94}{doi:10.4230/LIPIcs.ESA.2026.94}.
-\bibitem{klein} P. N. Klein.
-Multiple-source shortest paths in planar graphs.
-SODA 2005, pp. 146--155.
-\bibitem{simplemssp} D. Das, E. Kipouridis, M. Probst Gutenberg, and
-C. Wulff-Nilsen.
-A Simple Algorithm for Multiple-Source Shortest Paths in Planar Digraphs.
-SOSA 2022. \href{https://arxiv.org/abs/2111.07360}{arXiv:2111.07360}.
-\bibitem{kms} P. N. Klein, S. Mozes, and C. Sommer.
+A zero preliminary arc can occur between different copies of one
+label. We now remove all such zero weights without changing any
+terminal-to-terminal length. In the subgraph consisting of the
+zero-weight arcs and all vertices of one network, temporarily identify
+all terminals. This quotient is acyclic. A cycle avoiding the
+identified vertex would already be a cycle in the network. A simple
+cycle through it would lift to a nonempty zero-weight path or closed
+walk between terminals. Equal endpoints contradict acyclicity;
+distinct endpoints contradict domination and positivity of finite
+off-diagonal input distances.
+
+Pull a topological numbering of the quotient back to a function $\pi$
+on the network. It is constant on terminals and strictly increasing
+on each zero arc. Put $M=\max\pi-\min\pi$ and let $\delta$ be the least
+positive preliminary weight, or $1$ if none exists. For
+$0<\eta<\delta/(1+M)$, replace each arc weight by
+\begin{equation}\label{eq:potential}
+ w'(a,b)=w_{\rm pre}(a,b)+\eta\bigl(\pi(b)-\pi(a)\bigr).
+\end{equation}
+All weights are positive. The correction telescopes to zero on every
+terminal-to-terminal path. The identification is used only to choose
+$\pi$, and no vertices are merged in the output. The arc expansions
+and intermediate access costs above refer to the preliminary weights.
+
+Lemmas~\ref{lem:order} and~\ref{lem:exact}, the empty diagonal paths,
+and reversal of the terminal order now give \eqref{eq:cover}.
+
+\subsection{Counting vertices and arcs; bounding width}\label{sec:counts}
+
+Before optional padding by isolates, each DAG has $2n+2\sum_R b_R$
+vertices. For a leaf $R$ the number of arcs is at most
+\[
+ 2|V_R|b_R+\binom{|V_R|}{2}+|V_R|.
+\]
+Summed over leaves this is $O(nT)$, since each terminal has just one
+owner. Transfers between a parent $R$ and child $C$ cost at most
+$2b_Rb_C\le b_R^2+b_C^2$. The tree has maximum degree at most five.
+Bridges among children with interface sizes $b_1,\ldots,b_m$ cost at
+most $\sum_{i<j}b_i b_j\le \tfrac32\sum_i b_i^2$, as $m\le 4$. Thus
+the two networks together use
+\begin{equation}\label{eq:cost}
+ O\left(n+\sum_R b_R\right)\ \text{vertices},\qquad
+ O\left(nT+\sum_R b_R^2\right)\ \text{arcs}.
+\end{equation}
+
+For clarity, a tree decomposition has bags indexed by a tree, covering
+all vertices and both endpoints of each edge in some bag. The bags
+containing any fixed vertex form a connected subtree. Width is the
+maximum bag size minus one; treewidth minimizes this quantity, and
+pathwidth does so with an indexing path.
+
+Index bags by $\mathcal T$. Bag $X_R$ contains all ports of $R$ and
+of its children. At a leaf also include the owned terminals and their
+receivers. Every port appears in its own bag and, if present, the parent
+bag. Each terminal and receiver appears only at the owner leaf.
+Transfers and bridges are covered in a parent bag, and leaf arcs in a
+leaf bag. This proves the tree decomposition property. Optional isolates
+may use separate singleton bags.
+
+Perform a depth-first traversal recording the stack of active tree
+nodes after each push and pop. At each step use the union of the active
+bags as a path bag. Each tree bag is active on one interval, and
+adjacent tree bags have overlapping intervals. For each vertex the
+union of its intervals is therefore connected. This gives
+\begin{equation}\label{eq:width}
+ \tw(F_\pm)+1\le \max_R |X_R|,\qquad
+ \pw(F_\pm)+1\le \max_P\sum_{R\in P}|X_R|,
+\end{equation}
+where $P$ runs over root-to-leaf branches. Isolate bags can be appended
+to the path. These estimates only use the supports of the networks.
+
+\section{Balancing size and inherited boundaries}\label{sec:cuts}
+
+Assume that each nonempty $r$-vertex induced subgraph of $H$, for any
+nonnegative vertex weights summing to one, has a vertex separator of
+size at most $f(r)$. More precisely, after removing the separator the
+vertices can be placed on two sides with no edge between them and
+with weight at most $2/3$ on each side. The two cases used below are
+\begin{equation}\label{eq:regimes}
+ \begin{aligned}
+  f(r)&=c\sqrt r, & T&=\lceil(12c)^2\rceil
+       &&\text{for an absolute constant }c\ge 1,\\
+  f(r)&=k, & T&=12k &&\text{for an integer }k\ge 1.
+ \end{aligned}
+\end{equation}
+In both cases $2f(r)\le r/6$ for $r>T$.
+
+Start with the root $V$ and $B_V=\varnothing$. At a region $R$ with
+$r=|R|\le T$, stop. Otherwise apply the separator property to $H[R]$
+twice: first with uniform weights on $R$ and then with uniform weights
+on $B_R$, zero elsewhere. When $B_R=\varnothing$, repeat the first
+cut. Let $Z_R$ be the union of the two separators and put $s_R=|Z_R|$.
+For leaves set $s_R=0$.
+
+Outside $Z_R$, intersect each side of the first cut with each side of
+the second cut and retain the nonempty cells $A_1,\ldots,A_m$. Any two
+cells differ on some cut, so no support edge joins them. Put $b=b_R$,
+$s=s_R$, $a_i=|A_i\cap B_R|$. We have
+\[
+ s\le 2f(r)\le r/6,\qquad |A_i|\le 2r/3,\qquad
+ a_i\le 2b/3,\qquad \sum_i a_i\le b.
+\]
+There are at least two cells because $r-s>2r/3$, and at most four.
+Define
+\begin{equation}\label{eq:children}
+ C_i=A_i\cup Z_R,\qquad B_{C_i}=(A_i\cap B_R)\cup Z_R.
+\end{equation}
+The children cover $R$, overlap precisely on $Z_R$, and inherit
+$B_R\cap C_i$. The global neighbor condition holds inductively. If
+$x\in C_i$ has a neighbor outside $R$, then $x\in B_R$ by induction.
+If its neighbor is in $R\setminus C_i$, that neighbor is in a different
+cell, forcing $x\in Z_R$. Either way $x\in B_{C_i}$. At the root the
+condition is vacuous.
+
+Write $\lambda=5/6$ and $r_i=|C_i|$. Then
+\begin{equation}\label{eq:shrink}
+ r_i\le\lambda r,\qquad
+ \sum_i r_i=r+(m-1)s\le r+6f(r).
+\end{equation}
+The hierarchy has height $O(\log(2+n/T))$. The overlap term in
+\eqref{eq:shrink} matters: summing region sizes by depth as though they
+were disjoint would not be justified.
+
+\begin{lemma}[Overlap]\label{lem:overlap}
+For either regime of \eqref{eq:regimes}, every antichain of regions
+has total size $O(n)$, with an absolute implied constant. For
+$j=0,1,\ldots$, the internal regions of sizes in
+\[
+ (T\lambda^{-j},\, T\lambda^{-(j+1)}]
+\]
+number $O(n\lambda^j/T)$ and have subtree height at most $j+1$.
+\end{lemma}
+\begin{proof}
+Start with mass $n$ at the root. A region of size $r$ passes the
+fraction $r_i/(r+6f(r))$ of its mass to child $i$. By
+\eqref{eq:shrink} the fractions sum to at most one. Hence any antichain
+receives total mass at most $n$. A node $C$ receives
+\[
+ |C|\prod_{R\text{ strict ancestor of }C}
+ \left(1+\frac{6f(|R|)}{|R|}\right)^{-1}.
+\]
+Starting with the parent of $C$ and going upwards, the $j$th ancestor
+(counting from zero) has size greater than $T\lambda^{-j}$. The
+logarithm of the reciprocal product is at most
+\[
+ \frac{6c}{\sqrt T(1-\sqrt\lambda)}
+ \quad\text{or}\quad
+ \frac{6k}{T(1-\lambda)},
+\]
+respectively. This proves the first assertion. Regions on one stated
+scale are incomparable by \eqref{eq:shrink}; dividing their total size
+by the lower endpoint gives the count. After $j+1$ steps from any of
+them the size is at most $T$, proving the height bound.
+\end{proof}
+
+\begin{lemma}[Interface sums]\label{lem:budget}
+Let $h_R$ be the subtree height at $R$, in edges. Then
+\begin{align}
+ \sum_R b_R^2 &\le 60\sum_{R\text{ internal}} s_R^2,
+ \label{eq:square}\\
+ \sum_R b_R &\le 4\sum_{R\text{ internal}} h_R s_R=O(n).
+ \label{eq:linear}
+\end{align}
+\end{lemma}
+\begin{proof}
+At each internal region use $b_{C_i}=a_i+s$. Since
+$\sum_i a_i^2\le (\max_i a_i)\sum_i a_i\le 2b^2/3$,
+\[
+ \sum_i b_{C_i}^2\le \tfrac23 b^2+2sb+4s^2
+ \le \tfrac56 b^2+10s^2.
+\]
+The last step uses $2sb\le b^2/6+6s^2$. Sum over internal regions.
+The left counts every nonroot square once and the root term is zero.
+Moving the contribution $\tfrac56\sum_R b_R^2$ to the left proves
+\eqref{eq:square}.
+
+For the linear sum, $\sum_i b_{C_i}\le b_R+4s_R$. Multiply by $h_R$,
+sum over internal regions, and use $h_R\ge h_{C_i}+1$ to obtain
+\[
+ \sum_{C\ne V}(h_C+1)b_C
+ \le \sum_R h_R b_R+4\sum_R h_Rs_R.
+\]
+The height terms cancel, giving the inequality in \eqref{eq:linear}.
+By Lemma~\ref{lem:overlap}, the contribution to $\sum_R h_Rs_R$
+from scale $j$ in the square-root regime is at most a constant times
+\[
+ \frac{n\lambda^j}{T}(j+1)c\sqrt{T\lambda^{-(j+1)}}.
+\]
+This is summable to $O(n)$ since $c/\sqrt T\le 1/12$. In the constant
+regime the corresponding bound is a constant times
+$(n\lambda^j/T)(j+1)k$, also summable to $O(n)$. A one-node tree
+has no internal contribution.
+\end{proof}
+
+\section{Planar input: proof of Theorem~\ref{thm:planar}}
+
+The weighted planar separator theorem of Lipton and Tarjan applies to
+every induced subgraph of $H$. For instance,
+\cite[Corollary~3, p.~183]{LT} gives balance $1/2$ and coefficient
+$2\sqrt2/(1-\sqrt{2/3})<16$, so we can take $c=16$ in the first
+regime of \eqref{eq:regimes}. Neither connectivity nor a prescribed
+embedding of the regions is required.
+
+At each depth the regions form an antichain, so their sizes sum to
+$O(n)$ by Lemma~\ref{lem:overlap}. Since $s_R^2\le 4c^2|R|$, summing
+over $O(\log(2+n))$ levels and applying Lemma~\ref{lem:budget} gives
+\[
+ \sum_R b_R^2=O(n\log(2+n)),\qquad \sum_R b_R=O(n).
+\]
+The threshold $T$ is absolute. Equation~\eqref{eq:cost} now gives
+the two size bounds. The construction of Section~\ref{sec:network}
+gives the distance and direction statements, positive weights, and the
+witness length bound.
+
+It remains to bound pathwidth. On any root-to-leaf branch $P$,
+\[
+ \sum_{R\in P}s_R
+ \le 2c\sqrt n\sum_{j\ge 0}\lambda^{j/2}=O(\sqrt n).
+\]
+For a child $C$ of $R$, $b_C\le 2b_R/3+s_R$.
+Summing along $P$ and using $b_V=0$ gives
+$\sum_{R\in P}b_R\le 3\sum_{R\in P}s_R$. At an internal node the
+bag also includes off-branch child ports, but
+\[
+ |X_R|=2b_R+2\sum_{C\in\children(R)} b_C
+ \le 4b_R+8s_R.
+\]
+The sole leaf bag on the branch has size at most $4T$. Thus the
+path bound in \eqref{eq:width} is $O(\sqrt n)$, completing the proof.
+\hfill$\square$
+
+\paragraph{Why inheritance matters.}
+Consider the directed chains
+\[
+ 1\longrightarrow 0\longrightarrow 4\longrightarrow 2
+ \longrightarrow 3,\qquad
+ 1\longrightarrow 5\longrightarrow 3
+\]
+with weights one on the first chain and ten on the second. Their
+undirected support is a cycle. A root separator $\{0,2\}$ puts
+$\{1,3,5\}$ and $\{4\}$ on opposite open sides. Split the first
+closed child by $\{5\}$, putting $\{1,0\}$ before $\{3,2\}$, and
+give $0,2$ to the other root child, which comes last. The shortest
+path from $1$ to $3$ leaves the first root child and returns without
+visiting $5$. If only the newest separator were retained, every
+successful terminal route from $1$ to $3$ would have to use the label
+$5$ at the split or as an intermediate terminal. A detour through
+the later root child cannot return in order. The resulting distance
+would be $20$ instead of $4$. Inheritance gives the exact bridge from
+the up-port of $0$ to the down-port of $2$, of weight $2$ before
+\eqref{eq:potential}.
+
+To realize these cuts with the stated stopping rule, pad by isolates
+to $n=2T-2$. Give the two root cells sizes $T$ and $T-4$ and use the
+same root cut twice. The child sizes are $T+2$ and $T-2$. In the
+first child use $\{5\}$ for both cuts, splitting the remaining $T+1$
+vertices as evenly as possible, with $0$ and $2$ separated. These
+cuts meet both balance conditions, the grandchildren are leaves,
+and the isolates do not affect any finite distance among the six
+displayed vertices.
+
+\section{A separate bound for inputs of bounded treewidth}
+
+The same argument with constant-size separators gives a different
+size estimate for low-treewidth inputs. Bhore et al.~\cite[Theorem~5 and its proof]{BCC} give $O(nt\log n)$ extra arcs and
+pathwidth $O(t\log n)$ for treewidth $t\ge 1$, with the proof allowing
+a prescribed terminal order for the forward distances. Here the order
+is selected by the construction.
+
+\begin{corollary}\label{cor:tw}
+If $\tw(H)\le t$ and $k=t+1$, the ordered exact cover of
+Section~\ref{sec:network} can be chosen with $O(n)$ vertices and
+$O(nk)$ arcs in total. Each of its two positively weighted DAGs has
+treewidth $O(k)$ and pathwidth $O(k\log(2+n/k))$. Each finite distance
+has a witness of $O(\log(2+n/k))$ arcs in one of them.
+\end{corollary}
+\begin{proof}
+Restrict a tree decomposition of $H$ with bags of size at most $k$
+to the current induced subgraph by intersecting each bag with the
+region. Given normalized vertex weights, assign each vertex's mass to
+one bag containing it. There is a centroid bag such that every component
+of the indexing tree after deleting this bag has assigned mass at most
+$1/2$. Indeed, if a component has mass greater than $1/2$, move one
+step toward it. The same edge cannot be traversed back, so this
+procedure stops in the finite tree.
+
+Delete the vertices of the centroid bag from the region. Each remaining
+vertex occurs entirely in one component of the indexing tree by
+connectedness of its bags. No edge joins vertices assigned to different
+components, and each component group has remaining weight at most
+$1/2$. If one group has weight at least $1/3$, use it as one side
+and put the rest on the other side. Otherwise take an initial list of
+groups until the sum first reaches $1/3$, or take all groups if the
+total is smaller. In either case both sides weigh at most $2/3$.
+This establishes the second regime of \eqref{eq:regimes}.
+
+By Lemma~\ref{lem:overlap} there are
+$\sum_{j\ge0}O(n\lambda^j/T)=O(n/k)$ internal nodes. Since
+$s_R\le 2k$, Lemma~\ref{lem:budget} gives $\sum_R b_R^2=O(nk)$
+and $\sum_R b_R=O(n)$. Equation~\eqref{eq:cost} gives the claimed
+size bounds. From $b_C\le 2b_R/3+2k$ we get $b_R\le 6k$ at every
+node by induction. Each tree bag thus has size $O(k)$, including
+leaves because $T=12k$. Equation~\eqref{eq:width} and the height
+bound imply the width estimates. Lemma~\ref{lem:exact} and the
+terminal-preserving reweighting give the witness bound.
+\end{proof}
+
+For planar inputs, the question left by Theorem~\ref{thm:planar}
+is whether the logarithmic factor in the arc count can be avoided.
+The argument bounds the cost of installing all finite bridges between
+ordered sibling interfaces. It does not show that all those bridges
+are necessary.
+
+\paragraph{Verification and disclosure.}
+Lean 4.33.1 and Mathlib check the abstract finite port-routing and budget lemmas, with 38 axiom checks reporting only standard axioms or no axioms. The planar separator instantiation is proved in the manuscript and is not claimed as formalized. The independent exact Python replay checks 73,896 finite weighted DAG cases, covering 3,087,966 ordered pairs, and 32,852 positive reweightings. AI tools assisted the research, writing, and verification; the independent internal audit was not external peer review.
+
+\begin{thebibliography}{99}
+
+\bibitem{BCC}
+Sujoy Bhore, Hsien-Chih Chang, Jonathan Conroy, Arnold Filtser, Eunjin Oh, Nicole Wein, and Da Wei Zheng.
+{DAG} Covers for Structured Graphs: The Steiner Point Effect.
+In \emph{34th Annual European Symposium on Algorithms (ESA 2026)},
+LIPIcs 388, pp.~94:1--94:18, 2026.
+\doi{10.4230/LIPIcs.ESA.2026.94}.
+
+\bibitem{LT}
+Richard J. Lipton and Robert Endre Tarjan.
+A Separator Theorem for Planar Graphs.
+\emph{SIAM Journal on Applied Mathematics}, 36(2):177--189, 1979.
+\doi{10.1137/0136016}.
+
+\bibitem{LRT}
+Richard J. Lipton, Donald J. Rose, and Robert Endre Tarjan.
+Generalized Nested Dissection.
+\emph{SIAM Journal on Numerical Analysis}, 16(2):346--358, 1979.
+\doi{10.1137/0716027}.
+
+\bibitem{KMS}
+Philip N. Klein, Shay Mozes, and Christian Sommer.
 Structured Recursive Separator Decompositions for Planar Graphs in Linear Time.
-STOC 2013, pp. 505--514.
-\href{https://arxiv.org/abs/1208.2223}{arXiv:1208.2223}.
+\arxiv{1208.2223v3}, 2013.
+
+\bibitem{MNW}
+Shay Mozes, Yahav Nussbaum, and Oren Weimann.
+Faster Shortest Paths in Dense Distance Graphs, with Applications.
+\arxiv{1404.0977v1}, 2014.
+
+\bibitem{DSW}
+Julian Dibbelt, Ben Strasser, and Dorothea Wagner.
+Customizable Contraction Hierarchies.
+\arxiv{1402.0402v5}, 2015.
+
+\bibitem{HJS}
+Bernhard Haeupler, Yonggang Jiang, and Thatchaphol Saranurak.
+{DAG} Projections: Reducing Distance and Flow Problems to {DAGs}.
+\arxiv{2604.04752v1}, 2026.
+
+\bibitem{MP}
+Shay Mozes and Daniel Prigan.
+Distances in Planar Graphs are Almost for Free!
+\arxiv{2603.26313v1}, 2026.
+
+\bibitem{LTZ}
+George Z. Li, Zihan Tan, and Tianyi Zhang.
+Paths and Intersections: Exact Emulators for Planar Graphs.
+\arxiv{2507.09620v1}, 2025.
+
+\bibitem{Wang}
+Sichen Wang.
+The Value of Steiner Hubs in Two-Hop Distance Labeling.
+\arxiv{2611.01106v1}, 2026.
+
+\bibitem{earlier}
+Yuanhongde Wang.
+Two Near-Linear {DAGs} Preserve Directed Planar Distances Exactly.
+Earlier version, \href{https://github.com/zianyan233/exact-planar-dag-covers/tree/2c2fdec2b71cedceeb7a7f346726baaadbbbda68}{commit \texttt{2c2fdec}}, 2026.
+
 \end{thebibliography}
 \end{document}

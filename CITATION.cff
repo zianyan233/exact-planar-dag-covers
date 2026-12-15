@@ -1,18 +1,20 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite it as follows."
+message: "If you use this work, please cite this preprint."
 title: "Two Near-Linear DAGs Preserve Directed Planar Distances Exactly"
 type: software
 authors:
   - family-names: Wang
     given-names: Yuanhongde
-    alias: zianyan233
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+version: 1.0.0
+date-released: "2026-12-15"
 license: MIT
+repository-code: https://github.com/zianyan233/exact-planar-dag-covers
 preferred-citation:
   type: unpublished
-  status: preprint
   title: "Two Near-Linear DAGs Preserve Directed Planar Distances Exactly"
   authors:
     - family-names: Wang
       given-names: Yuanhongde
-      alias: zianyan233
+      orcid: "https://orcid.org/0009-0002-0915-1481"
   year: 2026

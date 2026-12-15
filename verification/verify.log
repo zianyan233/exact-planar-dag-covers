@@ -1,12 +1,2 @@
-1x1 empty    pairs=   1 arcs=    0 edits=   0 pruned=   0 overlap=   0 outside=   0 DAGs=2 exact=PASS
-1x9 missing  pairs=  81 arcs=  966 edits= 128 pruned= 374 overlap=   0 outside=   0 DAGs=2 exact=PASS
-8x1 uniform  pairs=  64 arcs= 1056 edits= 108 pruned=   0 overlap=   0 outside=   0 DAGs=2 exact=PASS
-3x4 empty    pairs= 144 arcs= 1808 edits= 344 pruned= 878 overlap=   0 outside=   0 DAGs=2 exact=PASS
-3x5 missing  pairs= 225 arcs= 3002 edits= 491 pruned= 913 overlap=   4 outside=   0 DAGs=2 exact=PASS
-5x7 rational pairs=1225 arcs=16796 edits=1609 pruned=   0 overlap= 389 outside=  45 DAGs=2 exact=PASS
-9x5 external pairs=2025 arcs=24090 edits=2340 pruned=   0 overlap=   8 outside= 568 DAGs=2 exact=PASS
-8x8 uniform  pairs=4096 arcs=44084 edits=4446 pruned=   0 overlap= 628 outside=   0 DAGs=2 exact=PASS
-9x7 missing  pairs=3969 arcs=29519 edits=4202 pruned=11132 overlap=  17 outside=   0 DAGs=2 exact=PASS
-tree repeated-face-walk: both directions PASS
-annular grid inner-face: both directions PASS
-PASS: 9 deterministic exact cover checks and 2 additional facial cases (both orientations).
+Inheritance negative control: true distance 4, immediate-only ports 20
+PASS {'ordered_terminal_pairs': 3087966, 'positive_reweight': 32852, 'dags': 73896, 'cycle_owner_cases': 32768, 'cycle_tie_cases': 4096, 'path_cases': 27, 'four_way_cases': 15}

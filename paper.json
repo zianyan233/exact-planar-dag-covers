@@ -1,0 +1,30 @@
+{
+  "title": "Two Near-Linear DAGs Preserve Directed Planar Distances Exactly",
+  "author": "Yuanhongde Wang",
+  "status": "preprint",
+  "problem_source": {
+    "venue": "ESA 2026",
+    "authors": "Sujoy Bhore, Hsien-Chih Chang, Jonathan Conroy, Arnold Filtser, Eunjin Oh, Nicole Wein, and Da Wei Zheng",
+    "locator": "§7, Question 4, near-linear existence subquestion",
+    "url": "https://doi.org/10.4230/LIPIcs.ESA.2026.94"
+  },
+  "problemSources": [
+    {
+      "label": "ESA 2026 · Bhore et al., §7, item 4",
+      "url": "https://drops.dagstuhl.de/storage/00lipics/lipics-vol388-esa2026/html/LIPIcs.ESA.2026.94/LIPIcs.ESA.2026.94.html#S7"
+    }
+  ],
+  "date": "2026-12-15",
+  "authors": [
+    {
+      "name": "Yuanhongde Wang",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "version": "1.0.0",
+  "license": "MIT",
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "verification": "Exact two-DAG planar upper bound. Lean 4.33.1 checks the abstract routing and finite budget lemmas. The cited planar separator theorem and application are in the paper.",
+  "aiDisclosure": "AI tools assisted research, writing and verification. Independent internal audit was not external peer review."
+}

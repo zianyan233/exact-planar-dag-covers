@@ -1,11 +1,12 @@
-name = "Lane01"
-version = "0.1.0"
-defaultTargets = ["Lane01"]
+name = "exact_planar_dag_covers"
+version = "1.0.0"
+defaultTargets = ["PlanarCovers"]
 
 [[require]]
 name = "mathlib"
-git = "https://github.com/leanprover-community/mathlib4"
-rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+scope = "leanprover-community"
+rev = "v4.33.1"
 
 [[lean_lib]]
-name = "Lane01"
+name = "PlanarCovers"
+roots = ["InheritedPorts", "PortBudget"]
