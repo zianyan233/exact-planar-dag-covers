@@ -26,5 +26,8 @@
   "pdf": "paper/main.pdf",
   "tex": "paper/main.tex",
   "verification": "Exact two-DAG planar upper bound. Lean 4.33.1 checks the abstract routing and finite budget lemmas. The cited planar separator theorem and application are in the paper.",
-  "aiDisclosure": "AI tools assisted research, writing and verification. Independent internal audit was not external peer review."
+  "aiDisclosure": "AI tools assisted research, writing and verification. Independent internal audit was not external peer review.",
+  "doi": "10.5281/zenodo.25221979",
+  "zenodoDoi": "10.5281/zenodo.25221979",
+  "abstract": "Every positively weighted directed planar graph on n vertices admits two Steiner directed acyclic graphs of total size O(n log(2+n)) arcs and O(n) vertices. Each dominates the input distances, and the smaller distance is exact for all ordered terminal pairs, including unreachable pairs. This answers the near-linear existence subquestion of ESA 2026 §7 item 4 without restricting aspect ratio; it does not determine the optimal edge count. The construction uses recursive planar separators and carries the original distances between inherited boundary vertices."
 }
