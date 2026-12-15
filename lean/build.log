@@ -1,0 +1,13 @@
+✔ [1642/1646] Built Lane01.Core (3.7s)
+✔ [1644/1646] Built Lane01 (9.6s)
+Build completed successfully (1646 jobs).
+'Lane01.Walk.append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.walk_expands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.walk_strict_or_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.nonempty_walk_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.overlap_port_index' does not depend on any axioms
+'Lane01.cross_expands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.cross_shortest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.two_order_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lane01.prune_zero' depends on axioms: [propext, Quot.sound]
+'Lane01.normalized_rope_telescopes' depends on axioms: [propext, Classical.choice, Quot.sound]
